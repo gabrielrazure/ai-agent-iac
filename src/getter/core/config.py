@@ -8,6 +8,7 @@ em vez de quebrar no meio de um pedido.
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +27,12 @@ class Settings(BaseSettings):
 
     # Seguro por padrão: o terraform apply só existe se alguém ligar explicitamente.
     enable_apply: bool = False
+
+    # Opcionais aqui porque nem toda parte do Getter precisa de LLM (testes, config).
+    # Quem cria o cliente do LLM é que exige os dois (ver models/llm.py).
+    # SecretStr mostra "**********" em print/log: a chave não vaza por acidente.
+    openai_api_key: SecretStr | None = None
+    openai_model: str | None = None
 
 
 @lru_cache

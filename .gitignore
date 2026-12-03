@@ -11,3 +11,21 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Segredos
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Local
+.claude/
+.pytest_cache/
