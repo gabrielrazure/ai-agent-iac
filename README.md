@@ -4,7 +4,7 @@
 
 > Ambiente de referência com dados fictícios. A empresa usada como cenário (**Aurora**: 40 times de desenvolvimento, AWS), seus times e serviços são inventados para o projeto.
 
-![status](https://img.shields.io/badge/status-Fase%200%20·%20Fundamentos-blue)
+![status](https://img.shields.io/badge/status-Fase%201%20·%20Agente%20mínimo-blue)
 ![python](https://img.shields.io/badge/python-3.12-3776AB)
 ![uv](https://img.shields.io/badge/deps-uv-6E56CF)
 ![uso](https://img.shields.io/badge/uso-aprendizado%20e%20portf%C3%B3lio-lightgrey)
@@ -237,8 +237,8 @@ Cronograma de referência de **~16 semanas** (10–12 h/semana), flexível: se a
 
 | Fase | Tema | Entrega no Getter | Status |
 |---|---|---|---|
-| 0 | **Fundamentos** | Ambiente (WSL2, uv, Git), repositório, config validada, testes básicos | 🔄 em andamento |
-| 1 | **Agente mínimo** | Loop de tool calling em Python puro: LLM, prompt, uma tool inofensiva, estado, erros, limite de iterações e logs. Depois, tools do Getter (catálogo fictício de módulos) | ⏳ |
+| 0 | **Fundamentos** | Ambiente (WSL2, uv, Git), repositório, config validada, testes básicos | ✅ concluída |
+| 1 | **Agente mínimo** | Loop de tool calling em Python puro: LLM, prompt, uma tool inofensiva, estado, erros, limite de iterações e logs. Depois, tools do Getter (catálogo fictício de módulos) | 🔄 em andamento |
 | 2 | **Frameworks e orquestração** | Comparar o loop manual com LangChain; migrar para LangGraph com estado, memória e pausa para aprovação | ⏳ |
 | 3 | **RAG** | Docs da plataforma Aurora: chunking, embeddings, pgvector, busca, citação obrigatória e avaliação da recuperação | ⏳ |
 | 4 | **MCP** | Módulos `s3_bucket` e `sqs_queue` com `validate` e `plan` (conta isolada, identidade *plan-only*, alerta de orçamento); servidores `terraform` (sem apply), `catalog` e `aws-readonly`; gateway LiteLLM com fallback | ⏳ |
@@ -308,7 +308,7 @@ Metas iniciais, ajustadas depois da primeira rodada de evals com números reais.
 
 ## Como rodar localmente
 
-> Estado atual: **Fase 0**. O pacote roda, mas ainda não faz nada útil.
+> Estado atual: **Fase 1**. O comando responde perguntas usando um catálogo fictício de módulos. Detalhes em [`docs/learning/status.md`](docs/learning/status.md).
 
 Pré-requisitos: Linux ou WSL2, [`uv`](https://docs.astral.sh/uv/), Git.
 
@@ -317,7 +317,7 @@ git clone <url-do-repositorio> getter
 cd getter
 uv sync                    # cria o .venv e instala as dependências travadas
 cp .env.example .env       # preencha com as suas chaves (nunca commite o .env)
-uv run getter              # ponto de entrada
+uv run getter "onde guardo PDFs?"   # usa a API da OpenAI (tem custo)
 uv run pytest              # testes
 ```
 
