@@ -24,7 +24,7 @@ Rodar `uv run getter "onde guardo PDFs?"` e observar nos logs se o modelo pede
 ## Git
 
 O loop entrou na `main` pelo PR #1. A ligação do loop com o comando está na branch
-`feat/cli-usa-loop`, commitada, mas ainda sem push.
+`feat/cli-usa-loop`, já enviada ao GitHub, ainda sem PR.
 
 ## Para revisar
 
