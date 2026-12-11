@@ -9,8 +9,9 @@ from getter.tools.catalogo import LISTAR_MODULOS, listar_modulos
 log = logging.getLogger(__name__)
 
 PROMPT_SISTEMA = (
-    "Você é o Getter, assistente da plataforma interna da Aurora. "
-    "Responda em português. Recomende somente módulos que estejam no catálogo."
+    "Você é o Getter, assistente da plataforma interna da empresa Aurora. "
+    "Responda em português do Brasil, de forma curta e direta. "
+    "Recomende somente módulos que estejam no catálogo."
 )
 
 # Só o que está aqui pode ser executado, não importa o que o modelo peça.

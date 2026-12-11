@@ -1,12 +1,9 @@
+import logging
 import sys
 
+from getter.agents.loop import LimiteDeVoltas, responder
 from getter.core.config import get_settings
-from getter.models.llm import ErroLLM, Mensagem, criar_cliente
-
-PROMPT_SISTEMA = (
-    "Você é o Getter, assistente da plataforma interna da empresa Aurora. "
-    "Responda em português do Brasil, de forma curta e direta."
-)
+from getter.models.llm import ErroLLM, criar_cliente
 
 
 def main() -> None:
@@ -16,21 +13,20 @@ def main() -> None:
         sys.exit(2)
 
     pergunta = " ".join(sys.argv[1:])
-    mensagens: list[Mensagem] = [
-        {"role": "system", "content": PROMPT_SISTEMA},
-        {"role": "user", "content": pergunta},
-    ]
+    _mostrar_logs_do_agente()
 
     try:
         cliente = criar_cliente(get_settings())
-        resposta = cliente.conversar(mensagens)
-    except (ValueError, ErroLLM) as erro:
+        resposta = responder(cliente, pergunta)
+    except (ValueError, ErroLLM, LimiteDeVoltas) as erro:
         print(f"erro: {erro}", file=sys.stderr)
         sys.exit(1)
 
-    print(resposta.texto)
-    print(
-        f"\n[{resposta.modelo} · {resposta.tokens_entrada} tokens de entrada"
-        f" · {resposta.tokens_saida} de saída]",
-        file=sys.stderr,  # metadados no stderr: o stdout fica só com a resposta
-    )
+    print(resposta)
+
+
+def _mostrar_logs_do_agente() -> None:
+    # Voltas, tokens e ferramentas vão para o stderr: o stdout fica só com a resposta.
+    # O nível INFO vale só para o "getter", para as bibliotecas não encherem a tela.
+    logging.basicConfig(format="[%(message)s]")
+    logging.getLogger("getter").setLevel(logging.INFO)
