@@ -6,7 +6,15 @@ import pytest
 from pydantic import SecretStr
 
 from getter.core.config import Settings
-from getter.models.llm import ErroLLM, Mensagem, OpenAIClient, Resposta, criar_cliente
+from getter.models.llm import (
+    ChamadaTool,
+    ErroLLM,
+    Ferramenta,
+    Mensagem,
+    OpenAIClient,
+    Resposta,
+    criar_cliente,
+)
 
 MENSAGENS: list[Mensagem] = [{"role": "user", "content": "oi"}]
 
@@ -18,7 +26,13 @@ class SDKFalso:
     sem rede e sem custo.
     """
 
-    def __init__(self, conteudo: str | None = "olá!", erro: Exception | None = None):
+    def __init__(
+        self,
+        conteudo: str | None = "olá!",
+        erro: Exception | None = None,
+        tool_calls: list | None = None,
+    ):
+        self._tool_calls = tool_calls
         self.chamadas: list[dict] = []
         self._conteudo = conteudo
         self._erro = erro
@@ -30,7 +44,13 @@ class SDKFalso:
             raise self._erro
         return SimpleNamespace(
             model="modelo-teste",
-            choices=[SimpleNamespace(message=SimpleNamespace(content=self._conteudo))],
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content=self._conteudo, tool_calls=self._tool_calls
+                    )
+                )
+            ],
             usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3),
         )
 
@@ -82,3 +102,69 @@ def test_chave_nao_aparece_ao_imprimir_a_configuracao():
 
     assert "sk-segredo" not in repr(settings)
     assert "sk-segredo" not in str(settings.openai_api_key)
+
+
+HORA = Ferramenta(
+    nome="hora_atual",
+    descricao="Informa a hora atual.",
+    parametros={"type": "object", "properties": {}},
+)
+
+
+def test_envia_as_ferramentas_no_formato_da_openai():
+    sdk = SDKFalso()
+    OpenAIClient(sdk=sdk, modelo="modelo-teste").conversar(MENSAGENS, [HORA])
+
+    assert sdk.chamadas[0]["tools"] == [
+        {
+            "type": "function",
+            "function": {
+                "name": "hora_atual",
+                "description": "Informa a hora atual.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        }
+    ]
+
+
+def test_le_o_pedido_de_ferramenta_feito_pelo_modelo():
+    pedido = SimpleNamespace(
+        id="call_1",
+        function=SimpleNamespace(name="hora_atual", arguments="{}"),
+    )
+    sdk = SDKFalso(conteudo=None, tool_calls=[pedido])
+
+    resposta = OpenAIClient(sdk=sdk, modelo="modelo-teste").conversar(MENSAGENS, [HORA])
+
+    assert resposta.chamadas == (ChamadaTool("call_1", "hora_atual", "{}"),)
+    assert resposta.texto == ""
+
+
+def test_devolve_o_resultado_ligado_ao_pedido():
+    sdk = SDKFalso()
+    historico: list[Mensagem] = [
+        *MENSAGENS,
+        {
+            "role": "assistant",
+            "content": "",
+            "chamadas": (ChamadaTool("call_1", "hora_atual", "{}"),),
+        },
+        {"role": "tool", "content": "14:32", "chamada_id": "call_1"},
+    ]
+
+    OpenAIClient(sdk=sdk, modelo="modelo-teste").conversar(historico)
+
+    assert sdk.chamadas[0]["messages"][1:] == [
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {"name": "hora_atual", "arguments": "{}"},
+                }
+            ],
+        },
+        {"role": "tool", "content": "14:32", "tool_call_id": "call_1"},
+    ]
